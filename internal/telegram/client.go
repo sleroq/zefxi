@@ -100,13 +100,14 @@ func (c *Client) update(ctx context.Context, _ *bot.Bot, u *models.Update) {
 		if m.From == nil || m.From.ID == c.bot.ID() {
 			return
 		}
-		if _, addressed := c.bridgeCommand(m.Text, m.From.IsBot); addressed {
+		if _, addressed := c.bridgeCommand(m.Text, m.From.IsBot); m.ViaBot == nil && addressed {
 			if !m.From.IsBot {
 				_, err = c.command(ctx, m)
 			}
 			break
 		}
-		if fromBot {
+		// Keep accepting inline results after catch-up; the bridge deduplicates by message ID.
+		if fromBot || m.ViaBot != nil {
 			err = c.message(ctx, m)
 		}
 	case u.EditedMessage != nil:
@@ -114,7 +115,7 @@ func (c *Client) update(ctx context.Context, _ *bot.Bot, u *models.Update) {
 		if !c.receiveBotMessage(m.EditDate) || m.Chat.ID != c.chatID || m.From == nil || m.From.ID == c.bot.ID() {
 			return
 		}
-		if _, addressed := c.bridgeCommand(m.Text, m.From.IsBot); !addressed {
+		if _, addressed := c.bridgeCommand(m.Text, m.From.IsBot); m.ViaBot != nil || !addressed {
 			err = c.editedMessage(ctx, m)
 		}
 	case u.MessageReaction != nil:

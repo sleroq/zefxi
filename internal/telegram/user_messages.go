@@ -72,7 +72,7 @@ func (c *Client) forwardUserMessage(ctx context.Context, client *gotdtelegram.Cl
 		case *tg.MessageMediaEmpty, *tg.MessageMediaWebPage:
 			commandText = true
 		}
-		if commandText && strings.HasPrefix(m.Message, "/") {
+		if m.ViaBotID == 0 && commandText && strings.HasPrefix(m.Message, "/") {
 			fromBot := false
 			if sender, ok := m.FromID.(*tg.PeerUser); ok {
 				if u := userEntity(ctx, peers, e, sender.UserID); u != nil {
